@@ -55,13 +55,11 @@ bool write_byte(std::uintptr_t address, std::uint8_t value) {
     return true;
 }
 
-// Whether the letterbox is enabled with no video playing, and whether it has top and
-// bottom bars. With them it is a cutscene's; without, a 16:9 box around a menu. A video
-// is a 16:9 picture, whose sides the game's own side bars cover, so the letterbox is
-// left to the game while one plays. The drawn byte is the game's value from the latest
-// drawing; the plugin never writes it.
+// Whether the letterbox is enabled, and whether it has top and bottom bars. With them
+// it is a cutscene's; without, a 16:9 box around a menu. The drawn byte is the game's
+// value from the latest drawing; the plugin never writes it.
 bool letterbox_enabled(std::ptrdiff_t enable) {
-    return load<std::uint8_t>(g_anchor + enable) != 0 && !video::playing();
+    return load<std::uint8_t>(g_anchor + enable) != 0;
 }
 
 bool top_bottom_on() {
@@ -81,15 +79,20 @@ void update_detour() {
     [[maybe_unused]] const inflight::Guard guard;
     g_update_original();
 
+    // A video is a 16:9 picture whose sides the game's own side bars cover, so both the
+    // alpha and the bar sizes are left to the game while one plays.
+    const bool video = video::playing();
+
     // The instruction patch makes the computed alpha zero from the moment the game
-    // stores it; this store keeps it zero if anything else has written 255.
+    // stores it. While a video plays, write 255 back so the bars stay shown; otherwise
+    // keep the alpha zero if anything else has written 255.
     if (g_hidden.load(std::memory_order_relaxed)) {
-        store<std::uint8_t>(g_anchor + letterbox::kAlpha, kHiddenAlpha);
+        store<std::uint8_t>(g_anchor + letterbox::kAlpha, video ? kShownAlpha : kHiddenAlpha);
     }
 
     // The game's box aspect snaps to preset ratios, so its calculated height is wrong
     // on some ultrawide screens. Write the screen-based height into the computed copy.
-    if (state::applicable() && letterbox_enabled(letterbox::kEnable) && top_bottom_on()) {
+    if (state::applicable() && !video && letterbox_enabled(letterbox::kEnable) && top_bottom_on()) {
         const float weight = load<float>(g_anchor + letterbox::kWeight);
         if (weight > 0.0f) {
             const float height = std::max(state::top_bottom_fraction(), kMinTopBottom) * weight;
@@ -110,19 +113,21 @@ void update_detour() {
 // drawing reads it. Below 2.35:1 this removes the game's own side bars. A menu's 16:9
 // box gets the same width, none, or the game's own, as the menu frame says.
 //
-// While the bars are hidden the drawn alpha is also zeroed here, so the drawing never
-// reads an opaque bar, including on a frame where the update did not run (paused, or
-// the first frame after unpausing).
+// While the bars are hidden and no video plays the drawn alpha is also zeroed here, so
+// the drawing never reads an opaque bar, including on a frame where the update did not
+// run (paused, or the first frame after unpausing). While a video plays, 255 is written
+// instead so the game's bars stay shown even when the update does not run.
 void draw_detour() {
     [[maybe_unused]] const inflight::Guard guard;
 #ifdef CUTSCENEFIT_COMPARE
     g_drawn_frames.fetch_add(1, std::memory_order_relaxed);
 #endif
+    const bool video = video::playing();
     if (g_hidden.load(std::memory_order_relaxed)) {
-        store<std::uint8_t>(g_anchor + letterbox::kDrawnAlpha, kHiddenAlpha);
+        store<std::uint8_t>(g_anchor + letterbox::kDrawnAlpha, video ? kShownAlpha : kHiddenAlpha);
     }
     const bool cutscene = top_bottom_on();
-    if (state::applicable() && letterbox_enabled(letterbox::kDrawnEnable) &&
+    if (state::applicable() && !video && letterbox_enabled(letterbox::kDrawnEnable) &&
         (cutscene || g_menu_frame != MenuFrame::Original)) {
         const float weight = load<float>(g_anchor + letterbox::kWeight);
         const float fraction = cutscene || g_menu_frame == MenuFrame::Cinematic ? state::side_fraction() : 0.0f;

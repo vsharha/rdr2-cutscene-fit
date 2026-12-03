@@ -27,9 +27,10 @@ bool create(const game::Addresses& addresses, MenuFrame menu_frame);
 
 // Hides the bars by setting their alpha to zero, or shows them again with the game's
 // own 0xFF. Hidden, the immediate of the instruction that stores the computed alpha is
-// patched, and the update and drawing hooks also store zero into the computed and drawn
-// alpha. Showing restores the immediate and stores 0xFF once into both alphas, and the
-// hooks then leave the alpha alone. Logs when the state changes.
+// patched, and the update and drawing hooks store zero into the computed and drawn
+// alpha, or 0xFF while a video plays so the game's bars stay shown over videos. Showing
+// restores the immediate and stores 0xFF once into both alphas, and the hooks then
+// leave the alpha alone. Logs when the state changes.
 void set_hidden(bool hidden);
 bool hidden();
 

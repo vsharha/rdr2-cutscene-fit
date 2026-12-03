@@ -23,7 +23,7 @@ Menus that the game boxes to 16:9 with side bars only, such as the general
 store's outfit preview, are never zoomed. By default they get the same side
 bars as cutscenes; `menu_frame` can keep the game's own there or remove them. The
 game's videos, which are 16:9 pictures with the game's own bars at the sides,
-are left as the game draws them.
+are left as the game draws them, even while the bars are hidden.
 When a video gives way to a cutscene, the zoom starts as the video ends.
 
 It works at any aspect ratio. The plugin computes the frame and the bars from
@@ -118,7 +118,7 @@ log=1
 | Key          | Meaning                                                                                                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `enabled`    | `1` installs the plugin's hooks, `0` loads it and does nothing.                                                                                                          |
-| `bars`       | `1` shows the bars when the game starts, `0` hides them, on any screen.                                                                                                           |
+| `bars`       | `1` shows the bars when the game starts, `0` hides them, on any screen. Videos still show the game's own bars.                                                          |
 | `toggle_key` | Key that shows or hides the bars on any screen: a name (`F1`–`F24`, `A`–`Z`, `0`–`9`, `End`, `Home`, `Insert`, `Delete`, `PageUp`, `PageDown`, arrow keys, …) or a virtual-key code such as `0x23`. |
 | `zoom_start` | `cut` narrows the field of view from the first camera cut after the letterbox appears. `letterbox` narrows it whenever the letterbox is enabled. The zoom eases out as the bars slide out. A letterbox with side bars only, which the game uses to box menus to 16:9, is never zoomed. |
 | `menu_frame` | Side bars in menus that the game boxes to 16:9, such as shops. `cinematic` gives them the same side bars as cutscenes, framing 2.35:1. `original` keeps the game's own, framing 16:9. `off` removes them. Menus are never zoomed. |

@@ -10,7 +10,7 @@
 // section [CutsceneFit]:
 //   enabled      1 loads the plugin, 0 does nothing. Default: 1.
 //   bars         1 shows the bars at start, 0 hides them (the scene behind them is then
-//                rendered). Default: 1.
+//                rendered; videos still show the game's own bars). Default: 1.
 //   toggle_key   key that shows or hides the bars: a name (F1..F24, A..Z, 0..9, End,
 //                Home, Insert, Delete, PageUp, PageDown, arrows, ...) or a virtual-key
 //                code such as 0x23. Default: End.
