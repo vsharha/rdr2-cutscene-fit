@@ -5,12 +5,17 @@ screen as it can, and fills what is left with the game's own bars.
 
 Tested on `RDR2.exe` 1.0.1491.50 at 3440x1440, 3440x1200 and 2880x1440.
 
-## Changes in 1.0.4
+## Changes in 1.0.5
 
-- New setting `menu_frame` for the side bars in menus that the game boxes to
-  16:9, such as shops. `cinematic`, the default, gives them the same side bars
-  as cutscenes, framing 2.35:1. `original` keeps the game's own, framing 16:9,
-  as 1.0.3 did. `off` removes them. Menus are never zoomed.
+- The game's videos still show the game's own bars even when bars are hidden
+  with the End key or `bars=0`.
+- Cutscenes started from a mission replay now zoom and resize bars immediately.
+  Before, a video handle opened without playing kept the plugin inactive for up
+  to ten seconds, and cutscenes entering with full bars had no opening cut for
+  `zoom_start=cut` to catch.
+- Cutscenes and cinematic camera shots whose opening camera cut arrives one
+  frame before the letterbox enables now zoom from the start instead of staying
+  unzoomed and zooming in when returning to gameplay.
 
 ## Requirements
 
